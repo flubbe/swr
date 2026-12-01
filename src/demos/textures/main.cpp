@@ -90,7 +90,7 @@ class demo_cube : public swr_app::renderwindow
         std::tuple{swr::texture_filter::linear, swr::texture_filter::nearest, "linear/nearest"},
         std::tuple{swr::texture_filter::nearest, swr::texture_filter::linear, "nearest/linear"},
         std::tuple{swr::texture_filter::nearest, swr::texture_filter::nearest, "nearest/nearest"},
-    };
+      };
 
     bool refresh_texture()
     {
