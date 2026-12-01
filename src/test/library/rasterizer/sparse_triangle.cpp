@@ -451,9 +451,10 @@ BOOST_AUTO_TEST_CASE(checked_quad_bounds_respect_scissor)
     ctx.states.scissor_test_enabled = true;
     ctx.states.set_scissor_box(16, 20, 20, 30);
 
+    const float triangle_top_y = static_cast<float>(height) - 5.75f;
     const auto v0 = make_vertex(17.25f, 0.25f);
-    const auto v1 = make_vertex(18.25f, 120.25f);
-    const auto v2 = make_vertex(17.25f, 120.25f);
+    const auto v1 = make_vertex(18.25f, triangle_top_y);
+    const auto v2 = make_vertex(17.25f, triangle_top_y);
 
     const auto info = rast::setup_triangle(v0, v1, v2);
     BOOST_REQUIRE(!info.is_degenerate);

@@ -409,24 +409,6 @@ struct indexed_triangle_source
 constexpr std::size_t invalid_vertex_cache_index =
   std::numeric_limits<std::size_t>::max();
 
-static geom::vertex make_original_vertex(
-  const render_object& obj,
-  const std::uint32_t index)
-{
-    assert(index < obj.coord_count);
-
-    geom::vertex v;
-    v.coords = obj.coords[index];
-    v.flags = obj.vertex_flags[index];
-
-    const auto vertex_varyings = obj.varyings_for_vertex(index);
-    v.varyings.assign(
-      std::begin(vertex_varyings),
-      std::end(vertex_varyings));
-
-    return v;
-}
-
 class lazy_vertex_cache
 {
     render_object& obj;
@@ -449,8 +431,14 @@ public:
         {
             mapped_index = obj.clipped_vertices.size();
 
-            obj.clipped_vertices.emplace_back(
-              make_original_vertex(obj, original_index));
+            auto& vertex = obj.clipped_vertices.emplace_back();
+            vertex.coords = obj.coords[original_index];
+            vertex.flags = obj.vertex_flags[original_index];
+
+            const auto vertex_varyings = obj.varyings_for_vertex(original_index);
+            vertex.varyings.assign(
+              std::begin(vertex_varyings),
+              std::end(vertex_varyings));
         }
 
         assert(mapped_index < obj.clipped_vertices.size());

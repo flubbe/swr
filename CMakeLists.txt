@@ -12,6 +12,7 @@ option(SWR_BUILD_APP "Build swr app" ${PROJECT_IS_TOP_LEVEL})
 option(SWR_BUILD_BENCHMARKS "Build swr benchmarks" ${PROJECT_IS_TOP_LEVEL})
 option(SWR_BUILD_TESTS "Build swr tests" ${PROJECT_IS_TOP_LEVEL})
 option(SWR_ENABLE_X86_SIMD_FLAGS "Enable x86 SSE compiler flags." ON)
+option(SWR_ENABLE_ML_SIMD "Enable SIMD implementations in the ml math library." ON)
 option(SWR_ENABLE_PIPELINE_PROFILING "Enable rdtsc-based pipeline profiling counters in swrast (SWR_ENABLE_PIPELINE_PROFILING)" OFF)
 option(SWR_ENABLE_DEV_BENCH_TESTS "Enable development performance benchmark tests in CTest." OFF)
 option(SWR_ENABLE_MULTI_THREADING "Enable multi-threaded processing in rasterizer." ON)
@@ -63,6 +64,7 @@ print_option(SWR_BUILD_APP)
 print_option(SWR_BUILD_BENCHMARKS)
 print_option(SWR_BUILD_TESTS)
 print_option(SWR_ENABLE_X86_SIMD_FLAGS)
+print_option(SWR_ENABLE_ML_SIMD)
 print_option(SWR_ENABLE_PIPELINE_PROFILING)
 print_option(SWR_ENABLE_DEV_BENCH_TESTS)
 print_option(SWR_ENABLE_MULTI_THREADING)
@@ -166,7 +168,7 @@ endif()
 FetchContent_Declare(
     ml_src
     GIT_REPOSITORY https://github.com/flubbe/ml.git
-    GIT_TAG ad0b88d
+    GIT_TAG 7c9069d
     SYSTEM
 )
 FetchContent_MakeAvailable(ml_src)
@@ -245,6 +247,10 @@ add_library(swr_project_warnings INTERFACE)
 add_library(swr_internal_config INTERFACE)
 
 target_compile_features(swr_project_options INTERFACE cxx_std_23)
+
+if(NOT SWR_ENABLE_ML_SIMD)
+    target_compile_definitions(swr_project_options INTERFACE ML_NO_SIMD)
+endif()
 
 set_property(TARGET swr_project_options PROPERTY
     INTERFACE_POSITION_INDEPENDENT_CODE ON
