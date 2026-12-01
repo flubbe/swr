@@ -83,8 +83,10 @@ jobs:
             -DSWR_BUILD_DEMOS=OFF \
             -DSWR_BUILD_APP=OFF \
             -DSWR_BUILD_BENCHMARKS=OFF \
-            -DSWR_BUILD_TESTS=OFF \
-          cmake --build ${{ github.workspace }}/build-profile --config ${{ matrix.build_type }} --target swrast
+            -DSWR_BUILD_TESTS=OFF
+          cmake --build ${{ github.workspace }}/build-profile \
+            --config ${{ matrix.build_type }} \
+            --target swrast
 
       - name: Run tests
         run: |
