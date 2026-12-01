@@ -47,6 +47,12 @@ jobs:
         if: matrix.compiler_family == 'gcc'
         run: sudo apt-get install libbenchmark-dev libboost-dev libboost-test-dev
 
+      - name: Install additional packages (macOS)
+        if: matrix.compiler_family == 'clang'
+        run: |
+          brew install boost google-benchmark
+          echo "CMAKE_PREFIX_PATH=$(brew --prefix):${CMAKE_PREFIX_PATH}" >> "$GITHUB_ENV"
+
       - name: GCC version (Linux)
         if: matrix.compiler_family == 'gcc'
         run: |
