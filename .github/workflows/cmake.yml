@@ -12,17 +12,33 @@ env:
 
 jobs:
   build:
-    # The CMake configure and build commands are platform agnostic and should work equally well on Windows or Mac.
-    # You can convert this to a matrix build if you need cross-platform coverage.
-    # See: https://docs.github.com/en/free-pro-team@latest/actions/learn-github-actions/managing-complex-workflows#using-a-build-matrix
-    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: "Linux (x86_64 GCC 14)"
+            os: ubuntu-latest
+            compiler_family: gcc
+            build_type: Release
+
+          - name: "macOS (Apple Silicon AArch64 Clang)"
+            os: macos-latest
+            compiler_family: clang
+            build_type: Release
+
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
 
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
 
-      - name: Ubuntu update
-        run: sudo apt-get update
-        shell: bash
+      - name: Setup GCC 14 (Linux)
+        if: matrix.compiler_family == 'gcc'
+        run: |
+          sudo update-alternatives --install /usr/bin/gcc gcc /usr/bin/gcc-14 100 --slave /usr/bin/g++ g++ /usr/bin/g++-14
+          sudo update-alternatives --set gcc /usr/bin/gcc-14
+          gcc --version
+          g++ --version
 
       - uses: libsdl-org/setup-sdl@main
         id: sdl
@@ -31,25 +47,32 @@ jobs:
           version: 3-latest
           version-sdl-image: 3-latest
 
-      - name: Install additional packages
+      - name: Install additional packages (Linux)
+        if: runner.os == 'ubuntu-latest'
         run: sudo apt-get install libbenchmark-dev libboost-dev libboost-test-dev
-        shell: bash
 
-      - name: Use GCC 14
+      - name: Use GCC 14 (Linux)
+        if: runner.os == 'ubuntu-latest'
         run: |
           sudo update-alternatives --install /usr/bin/gcc gcc /usr/bin/gcc-14 100 --slave /usr/bin/g++ g++ /usr/bin/g++-14
           sudo update-alternatives --set gcc /usr/bin/gcc-14
 
-      - name: GCC version
+      - name: GCC version (Linux)
+        if: runner.os == 'ubuntu-latest'
         run: |
           gcc --version
           g++ --version
 
       - name: Configure CMake
-        run: cmake -B ${{github.workspace}}/build -DCMAKE_BUILD_TYPE=${{env.BUILD_TYPE}} -DSWR_BUILD_BENCHMARKS=ON
+        run: >
+          cmake -B ${{github.workspace}}/build 
+            -DCMAKE_BUILD_TYPE=${{env.BUILD_TYPE}} 
+            -DSWR_BUILD_BENCHMARKS=ON
 
       - name: Build
-        run: cmake --build ${{github.workspace}}/build --config ${{env.BUILD_TYPE}}
+        run: >
+          cmake --build ${{github.workspace}}/build 
+            --config ${{env.BUILD_TYPE}}
 
       - name: Build benchmark targets
         run: |
@@ -61,13 +84,13 @@ jobs:
           fi
 
       - name: Profiling-flag compile check
-        run: |
-          cmake -B ${{github.workspace}}/build-profile \
-            -DCMAKE_BUILD_TYPE=${{env.BUILD_TYPE}} \
-            -DSWR_ENABLE_PIPELINE_PROFILING=ON \
-            -DSWR_BUILD_DEMOS=OFF \
-            -DSWR_BUILD_APP=OFF \
-            -DSWR_BUILD_BENCHMARKS=OFF \
+        run: >
+          cmake -B ${{github.workspace}}/build-profile 
+            -DCMAKE_BUILD_TYPE=${{env.BUILD_TYPE}}
+            -DSWR_ENABLE_PIPELINE_PROFILING=ON 
+            -DSWR_BUILD_DEMOS=OFF 
+            -DSWR_BUILD_APP=OFF 
+            -DSWR_BUILD_BENCHMARKS=OFF 
             -DSWR_BUILD_TESTS=OFF
           cmake --build ${{github.workspace}}/build-profile --config ${{env.BUILD_TYPE}} --target swrast
 
