@@ -47,12 +47,6 @@ jobs:
         if: matrix.compiler_family == 'gcc'
         run: sudo apt-get install libbenchmark-dev libboost-dev libboost-test-dev
 
-      - name: Use GCC 14 (Linux)
-        if: matrix.compiler_family == 'gcc'
-        run: |
-          sudo update-alternatives --install /usr/bin/gcc gcc /usr/bin/gcc-14 100 --slave /usr/bin/g++ g++ /usr/bin/g++-14
-          sudo update-alternatives --set gcc /usr/bin/gcc-14
-
       - name: GCC version (Linux)
         if: matrix.compiler_family == 'gcc'
         run: |
@@ -60,19 +54,21 @@ jobs:
           g++ --version
 
       - name: Configure CMake
-        run: >
-          cmake -B ${{ github.workspace }}/build 
-          -DCMAKE_BUILD_TYPE=${{ matrix.build_type }} 
-          -DSWR_BUILD_BENCHMARKS=ON
+        run: |
+          cmake -B ${{ github.workspace }}/build \
+            -DCMAKE_BUILD_TYPE=${{ matrix.build_type }} \
+            -DSWR_BUILD_BENCHMARKS=ON
 
       - name: Build
-        run: >
-          cmake --build ${{ github.workspace }}/build 
-          --config ${{ matrix.build_type }}
+        run: |
+          cmake --build ${{ github.workspace }}/build \
+            --config ${{ matrix.build_type }}
 
       - name: Build benchmark targets
         run: |
-          cmake --build ${{ github.workspace }}/build --config ${{ matrix.build_type }} --target bench_obj bench_clip bench_gears_clip
+          cmake --build ${{ github.workspace }}/build \
+            --config ${{ matrix.build_type }} \
+            --target bench_obj bench_clip bench_gears_clip
           if cmake --build ${{ github.workspace }}/build --config ${{ matrix.build_type }} --target bench_memset; then
             echo "bench_memset built"
           else
@@ -80,14 +76,14 @@ jobs:
           fi
 
       - name: Profiling-flag compile check
-        run: >
-          cmake -B ${{ github.workspace }}/build-profile 
-          -DCMAKE_BUILD_TYPE=${{ matrix.build_type }}
-          -DSWR_ENABLE_PIPELINE_PROFILING=ON 
-          -DSWR_BUILD_DEMOS=OFF 
-          -DSWR_BUILD_APP=OFF 
-          -DSWR_BUILD_BENCHMARKS=OFF 
-          -DSWR_BUILD_TESTS=OFF
+        run: |
+          cmake -B ${{ github.workspace }}/build-profile \
+            -DCMAKE_BUILD_TYPE=${{ matrix.build_type }} \
+            -DSWR_ENABLE_PIPELINE_PROFILING=ON \
+            -DSWR_BUILD_DEMOS=OFF \
+            -DSWR_BUILD_APP=OFF \
+            -DSWR_BUILD_BENCHMARKS=OFF \
+            -DSWR_BUILD_TESTS=OFF \
           cmake --build ${{ github.workspace }}/build-profile --config ${{ matrix.build_type }} --target swrast
 
       - name: Run tests
